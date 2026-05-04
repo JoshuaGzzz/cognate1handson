@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloud Portal Backend
+After=network.target mysql.service
+
+[Service]
+# IMPORTANT: Replace 'kurtuser' below with your actual Linux username
+User=kurtuser
+WorkingDirectory=/home/kurtuser/cloud_app
+ExecStart=/usr/bin/python3 /home/kurtuser/cloud_app/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

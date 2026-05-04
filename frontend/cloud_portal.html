@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloud System Portal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        #postBtn {
+            background-color: #007bff;
+        }
+        #postBtn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cloud Management Dashboard</h1>
+        <p>Status: <span id="status" style="font-weight:bold; color: #007bff;">Ready</span></p>
+
+        <!-- Health Check Button -->
+        <button id="healthBtn">Check System Health</button>
+
+        <!-- Lab Assessment 2: Event Logger Input -->
+        <div style="margin-top: 20px;">
+            <input type="text" id="logMsg" placeholder="Enter system note...">
+            <button id="postBtn">Submit Cloud Log</button>
+        </div>
+
+        <table id="healthTable">
+            <thead>
+                <tr>
+                    <th>Resource</th>
+                    <th>Usage Details</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // NOTE: Replace this with your actual machine/VM IP address when running
+        // For local VS Code development: use 'http://localhost:5000'
+        // For VM access from host: use 'http://<YOUR-VM-IP>:5000'
+        const BACKEND_URL = 'http://localhost:5000';
+
+        // ── GET: Health Check ──────────────────────────────────────────────────
+        document.getElementById('healthBtn').onclick = function () {
+            const statusSpan = document.getElementById('status');
+            statusSpan.innerText = "Connecting to Backend...";
+
+            fetch(`${BACKEND_URL}/health`)
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#healthTable tbody');
+                    const row = `<tr>
+                        <td>${data.resource}</td>
+                        <td>${data.usage} (Status: ${data.db_status})</td>
+                        <td>${new Date().toLocaleTimeString()}</td>
+                    </tr>`;
+                    tbody.innerHTML = row + tbody.innerHTML;
+                    statusSpan.innerText = "Updated from Flask Backend";
+                })
+                .catch(err => {
+                    console.error(err);
+                    statusSpan.innerText = "Error: Backend Unreachable";
+                });
+        };
+
+        // ── POST: Submit Cloud Log (Lab Assessment 2) ──────────────────────────
+        document.getElementById('postBtn').onclick = function () {
+            const msg = document.getElementById('logMsg').value;
+
+            if (!msg.trim()) {
+                alert("Please enter a message before submitting.");
+                return;
+            }
+
+            fetch(`${BACKEND_URL}/add_log`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    alert("Cloud Log: " + data.status);
+                    document.getElementById('logMsg').value = '';
+                    location.reload(); // Refresh to see updated logs
+                })
+                .catch(err => console.error('Error:', err));
+        };
+    </script>
+</body>
+</html>
